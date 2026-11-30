@@ -1,0 +1,17 @@
+{% extends "users/base.html" %}
+
+{% block title %}My favorites — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="explore-section">
+    <div class="section-inner">
+      <p class="eyebrow">YOUR SAVED HOMES</p>
+      <h1>My favorites</h1>
+      {% if listings %}
+        <div class="listing-grid">{% for listing in listings %}{% include "users/_listing_card.html" with listing=listing %}{% endfor %}</div>
+      {% else %}
+        <p class="empty-results">You have not saved any homes yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

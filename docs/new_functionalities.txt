@@ -1,0 +1,124 @@
+RaedBNB - New Functionalities
+=============================
+
+This document explains how the three new functionalities were implemented:
+
+1. Property details page
+2. Favorites / saved properties
+3. Landlord management dashboard
+
+
+1. PROPERTY DETAILS PAGE
+------------------------
+
+Each published property can now be opened from its listing card.
+
+URL:
+    /property/<property_id>/
+
+Implementation:
+
+- The property detail route was added in users/urls.py.
+- The property_detail view was added in users/views.py.
+- The view searches for a published Property and returns a 404 response if
+  the property does not exist or is not published.
+- The new users/templates/users/property_detail.html template displays:
+    - Property title
+    - Property photo
+    - Property type and city
+    - Monthly rent
+    - Description
+    - Number of bedrooms and bathrooms
+    - Area
+    - Address
+    - Contact landlord button
+- The listing card template was changed so that each card links to the
+  corresponding detail page.
+
+
+2. FAVORITES / SAVED PROPERTIES
+--------------------------------
+
+Authenticated users can save properties and remove them from their favorites.
+
+Database implementation:
+
+- A Favorite model was added to users/models.py.
+- Each Favorite connects one User to one Property.
+- A database constraint prevents the same user from saving the same property
+  more than once.
+- Favorites are deleted automatically if the user or property is deleted.
+- Migration users/migrations/0004_favorite.py creates the database table.
+
+URLs:
+    /property/<property_id>/favorite/
+    /favorites/
+
+Implementation:
+
+- The toggle_favorite view creates a Favorite when it does not exist.
+- If the Favorite already exists, the view deletes it.
+- The action is protected with login_required and accepts POST requests only.
+- The favorites view displays all published properties saved by the current
+  user.
+- A Favorites link was added to the site navigation.
+- Save/remove controls were added to listing cards and the property detail
+  page.
+
+
+3. LANDLORD MANAGEMENT DASHBOARD
+---------------------------------
+
+Landlords can manage only their own rental listings.
+
+URL:
+    /my-properties/
+
+Dashboard features:
+
+- View all listings owned by the logged-in landlord.
+- Create a new listing.
+- Edit an existing listing.
+- Unpublish a published listing.
+- Delete a listing.
+- See the current status of every listing.
+
+Listing statuses:
+
+- Published: visible in the public home page and search results.
+- Draft: hidden from public search.
+- Rented: hidden from public search and marked as rented.
+
+Implementation:
+
+- A status field was added to the Property model.
+- The status choices are Published, Draft, and Rented.
+- The is_published field is synchronized with the selected status.
+- The landlord_dashboard view displays the landlord's own listings.
+- The edit_property view updates listing information and status.
+- The unpublish_property view changes a listing to Draft.
+- The delete_property view permanently removes a listing.
+- All management views check that the current user has the landlord role.
+- Object lookups also require owner=request.user, preventing landlords from
+  editing or deleting another landlord's listing.
+- New templates were added:
+    - users/templates/users/landlord_dashboard.html
+    - users/templates/users/edit_property.html
+- Database migrations users/migrations/0005_property_status.py and
+  users/migrations/0006_alter_property_status.py add and configure the status
+  field.
+
+
+TESTING
+-------
+
+The implementation was verified with the users test suite:
+
+    python manage.py test users
+
+Result:
+
+    23 tests passed
+
+The tests cover property details, saving and removing favorites, landlord
+editing, status changes, unpublishing, deletion, and ownership protection.

@@ -1,0 +1,75 @@
+<div class="messenger-shell">
+  <aside class="messenger-sidebar" aria-label="Conversations">
+    <div class="messenger-sidebar-header">
+      <h2>Chats</h2>
+    </div>
+    <nav class="messenger-thread-list">
+      {% for thread in conversations %}
+        <a
+          class="messenger-thread{% if thread.pk == selected_conversation.pk %} messenger-thread-active{% endif %}"
+          href="{% url 'site:conversation-detail' thread.pk %}"
+        >
+          <span class="messenger-avatar" aria-hidden="true">
+            {% if user.pk == thread.client_id %}{{ thread.landlord.username|first|upper }}{% else %}{{ thread.client.username|first|upper }}{% endif %}
+          </span>
+          <span class="messenger-thread-copy">
+            <strong>
+              {% if user.pk == thread.client_id %}{{ thread.landlord.username }}{% else %}{{ thread.client.username }}{% endif %}
+            </strong>
+            <small>{{ thread.property.title }}</small>
+            {% if thread.latest_message %}
+              <span class="messenger-preview">{{ thread.latest_message.body|truncatechars:42 }}</span>
+            {% else %}
+              <span class="messenger-preview">No messages yet</span>
+            {% endif %}
+          </span>
+          {% if thread.unread_count %}
+            <span class="notification-badge" aria-label="{{ thread.unread_count }} unread messages">{{ thread.unread_count }}</span>
+          {% endif %}
+          <time datetime="{{ thread.updated_at|date:'c' }}">{{ thread.updated_at|date:"M j" }}</time>
+        </a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <section class="messenger-chat" aria-label="Selected conversation">
+    <header class="messenger-chat-header">
+      <span class="messenger-avatar messenger-avatar-large" aria-hidden="true">
+        {% if user.pk == selected_conversation.client_id %}{{ selected_conversation.landlord.username|first|upper }}{% else %}{{ selected_conversation.client.username|first|upper }}{% endif %}
+      </span>
+      <div>
+        <h2>
+          {% if user.pk == selected_conversation.client_id %}
+            {{ selected_conversation.landlord.username }}
+          {% else %}
+            {{ selected_conversation.client.username }}
+          {% endif %}
+        </h2>
+        <p>{{ selected_conversation.property.title }} · {{ selected_conversation.property.city }}</p>
+      </div>
+    </header>
+
+    <div class="messenger-messages" id="messenger-messages" aria-live="polite">
+      {% for message in selected_conversation.messages.all %}
+        <article class="messenger-message{% if message.sender_id == user.pk %} messenger-message-own{% endif %}">
+          <p>{{ message.body|linebreaksbr }}</p>
+          <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"M j, H:i" }}</time>
+        </article>
+      {% empty %}
+        <p class="messenger-no-messages">Start the conversation with a message.</p>
+      {% endfor %}
+    </div>
+
+    <form class="message-form messenger-composer" method="post" action="{% url 'site:conversation-detail' selected_conversation.pk %}">
+      {% csrf_token %}
+      <label class="visually-hidden" for="{{ form.body.id_for_label }}">Write a message</label>
+      {{ form.body }}
+      {% for error in form.body.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
+      <button class="button button-primary" type="submit">Send</button>
+    </form>
+  </section>
+</div>
+<script>
+  const messageList = document.querySelector("#messenger-messages");
+  messageList.scrollTop = messageList.scrollHeight;
+</script>

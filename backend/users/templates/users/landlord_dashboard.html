@@ -1,0 +1,39 @@
+{% extends "users/base.html" %}
+
+{% block title %}My listings — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="explore-section">
+    <div class="section-inner">
+      <p class="eyebrow">FOR HOMEOWNERS</p>
+      <h1>My listings</h1>
+      <a class="button button-primary" href="{% url 'site:add-property' %}">Add a listing</a>
+      {% if listings %}
+        <div class="listing-grid">
+          {% for listing in listings %}
+            <article class="listing-card">
+              <div class="listing-details">
+                <h3>{{ listing.title }}</h3>
+                <p class="listing-meta">{{ listing.city }} · {{ listing.status|title }}</p>
+                <p class="listing-price">{{ listing.monthly_rent|floatformat:"-2" }} DT <span>/ month</span></p>
+                <a class="button button-ghost" href="{% url 'site:edit-property' listing.pk %}">Edit</a>
+                {% if listing.status == "published" %}
+                  <form method="post" action="{% url 'site:unpublish-property' listing.pk %}">
+                    {% csrf_token %}
+                    <button class="button button-ghost" type="submit">Unpublish</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'site:delete-property' listing.pk %}">
+                  {% csrf_token %}
+                  <button class="button button-ghost" type="submit">Delete</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-results">You have not created any listings yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

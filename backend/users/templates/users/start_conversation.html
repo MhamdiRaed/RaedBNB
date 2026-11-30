@@ -1,0 +1,24 @@
+{% extends "users/base.html" %}
+
+{% block title %}Message {{ listing.owner.username }} — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="add-property-section">
+    <div class="section-inner add-property-inner">
+      <div class="add-property-heading">
+        <p class="eyebrow">CONTACT THE LANDLORD</p>
+        <h1>{{ listing.title }}</h1>
+        <p>{{ listing.city }} · {{ listing.monthly_rent|floatformat:"-2" }} DT / month</p>
+      </div>
+      <div class="property-form-card">
+        <form class="message-form" method="post">
+          {% csrf_token %}
+          <label class="form-label" for="{{ form.body.id_for_label }}">Your message</label>
+          {{ form.body }}
+          {% for error in form.body.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
+          <button class="button button-primary" type="submit">Send message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

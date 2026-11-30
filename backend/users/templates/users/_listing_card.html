@@ -1,0 +1,23 @@
+<article class="listing-card">
+  <a href="{% url 'site:property-detail' listing.pk %}">
+  <div class="listing-image">
+    {% if listing.photo %}
+      <img src="{{ listing.photo.url }}" alt="Photo of {{ listing.title }}" loading="lazy">
+    {% endif %}
+    {% if listing.is_demo %}<span class="demo-label">Sample listing</span>{% endif %}
+    <span class="listing-heart" aria-hidden="true">♥</span>
+  </div>
+  <div class="listing-details">
+    <h3>{{ listing.title }}</h3>
+    <p class="listing-meta">{{ listing.city }} · {{ listing.bedrooms }} rooms · {{ listing.area_sqm|floatformat:"-2" }} m²</p>
+    <p class="listing-price">{{ listing.monthly_rent|floatformat:"-2" }} DT <span>/ month</span></p>
+  </div>
+  </a>
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'site:toggle-favorite' listing.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="listing-favorite-button" type="submit">Save / remove favorite</button>
+    </form>
+  {% endif %}
+</article>

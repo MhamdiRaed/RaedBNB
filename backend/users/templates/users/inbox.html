@@ -1,0 +1,17 @@
+{% extends "users/base.html" %}
+
+{% block title %}Inbox — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="messaging-section">
+    <div class="messaging-container">
+      <p class="eyebrow">YOUR MESSAGES</p>
+      <h1>Inbox</h1>
+      {% if conversations %}
+        {% include "users/_messenger.html" %}
+      {% else %}
+        <div class="messenger-empty">You have no conversations yet. Open a property to message its landlord.</div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

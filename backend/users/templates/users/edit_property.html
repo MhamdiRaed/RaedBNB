@@ -1,0 +1,27 @@
+{% extends "users/base.html" %}
+
+{% block title %}Edit {{ listing.title }} — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="add-property-section">
+    <div class="section-inner add-property-inner">
+      <div class="add-property-heading">
+        <p class="eyebrow">FOR HOMEOWNERS</p>
+        <h1>Edit listing</h1>
+      </div>
+      <div class="property-form-card">
+        <form class="property-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="property-field">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="button button-primary property-submit" type="submit">Save changes</button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

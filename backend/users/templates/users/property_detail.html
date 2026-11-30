@@ -1,0 +1,33 @@
+{% extends "users/base.html" %}
+
+{% block title %}{{ listing.title }} — RaedBNB{% endblock %}
+
+{% block content %}
+  <section class="detail-section">
+    <div class="section-inner">
+      {% if listing.photo %}<img class="detail-image" src="{{ listing.photo.url }}" alt="Photo of {{ listing.title }}">{% endif %}
+      <p class="eyebrow">{{ listing.property_type|title }} IN {{ listing.city|upper }}</p>
+      <h1>{{ listing.title }}</h1>
+      <p class="listing-price">{{ listing.monthly_rent|floatformat:"-2" }} DT <span>/ month</span></p>
+      <p>{{ listing.description|default:"No description provided." }}</p>
+      <p>{{ listing.bedrooms }} bedrooms · {{ listing.bathrooms }} bathrooms · {{ listing.area_sqm|floatformat:"-2" }} m²</p>
+      {% if listing.address %}<p>{{ listing.address }}</p>{% endif %}
+      {% if listing.owner %}
+        {% url 'site:start-conversation' listing.pk as message_url %}
+        {% if user.is_authenticated %}
+          {% if user.role == "client" and listing.owner_id != user.id %}
+            <a class="button button-primary" href="{{ message_url }}">Message landlord</a>
+          {% endif %}
+        {% else %}
+          <a class="button button-primary" href="{% url 'site:login' %}?next={{ message_url|urlencode }}">Sign in to message landlord</a>
+        {% endif %}
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'site:toggle-favorite' listing.pk %}">
+          {% csrf_token %}
+          <button class="button button-ghost" type="submit">{% if is_favorite %}Remove from favorites{% else %}Save to favorites{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
